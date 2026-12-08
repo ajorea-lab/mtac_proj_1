@@ -1,0 +1,21 @@
+services:
+  api:
+    build: .
+    image: mtac-api:local
+    ports:
+      - "5000:5000"
+    environment:
+      SECRET_KEY: ${SECRET_KEY:-local-development-only-change-this}
+      JWT_SECRET_KEY: ${JWT_SECRET_KEY:-local-jwt-only-change-this}
+    volumes:
+      - mtac-data:/app/instance
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:5000/', timeout=3)"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+
+volumes:
+  mtac-data:
